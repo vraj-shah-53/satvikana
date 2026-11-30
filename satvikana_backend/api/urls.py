@@ -11,7 +11,8 @@ from .views import (
     CashfreeCreateOrderView,
     CashfreeVerifyPaymentView,
     CashfreeSyncOrderStatusView,
-    CashfreeWebhookView
+    CashfreeWebhookView,
+    TrackVisitView
 )
 
 router = DefaultRouter()
@@ -29,4 +30,6 @@ urlpatterns = [
     path('payment/verify/', CashfreeVerifyPaymentView.as_view(), name='cf_verify_payment'),
     path('payment/sync-status/', CashfreeSyncOrderStatusView.as_view(), name='cf_sync_status'),
     path('payment/webhook/', CashfreeWebhookView.as_view(), name='cf_webhook'),
+    path('stats/visit/', TrackVisitView.as_view(), name='track_visit'),
+    path('track-visit/', TrackVisitView.as_view(), name='track_visit_alias'),
 ]

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Header from './components/Header';
 import Footer from './components/Footer';
@@ -15,9 +16,36 @@ import OrderHistory from './pages/OrderHistory';
 import AdminOrders from './pages/AdminOrders';
 import ProductInfo from './pages/ProductInfo';
 import { CartProvider } from './CartContext';
+import { API_BASE_URL } from './config';
 import './App.css';
 
 function App() {
+  useEffect(() => {
+    // Exclude internal admin portals from public visitor counting
+    if (window.location.pathname.startsWith('/admin')) {
+      return;
+    }
+
+    const sessionVisitKey = 'satvikana_session_visited';
+    if (!sessionStorage.getItem(sessionVisitKey)) {
+      fetch(`${API_BASE_URL}/api/stats/visit/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          path: window.location.pathname,
+          referrer: document.referrer || ''
+        })
+      })
+      .then(res => res.json())
+      .then(() => {
+        sessionStorage.setItem(sessionVisitKey, '1');
+      })
+      .catch(err => {
+        console.debug('Visit tracking note:', err);
+      });
+    }
+  }, []);
+
   return (
     <CartProvider>
       <Router>

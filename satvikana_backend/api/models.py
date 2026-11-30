@@ -74,3 +74,25 @@ def save_user_profile(sender, instance, **kwargs):
     except UserProfile.DoesNotExist:
         UserProfile.objects.create(user=instance)
 
+class SiteCounter(models.Model):
+    key = models.CharField(max_length=50, unique=True, default='total_visits')
+    value = models.PositiveIntegerField(default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.key}: {self.value}"
+
+class SiteVisit(models.Model):
+    ip_address = models.CharField(max_length=100, blank=True, null=True)
+    user_agent = models.TextField(blank=True, null=True)
+    path = models.CharField(max_length=255, default='/')
+    referrer = models.TextField(blank=True, null=True)
+    visited_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-visited_at']
+
+    def __str__(self):
+        return f"Visit to {self.path} at {self.visited_at}"
+
+

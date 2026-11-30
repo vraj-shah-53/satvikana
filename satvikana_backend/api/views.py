@@ -3,7 +3,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
-from .models import Product, Order, OrderItem, UserProfile
+from django.db.models import F
+from .models import Product, Order, OrderItem, UserProfile, SiteCounter, SiteVisit
 from .serializers import ProductSerializer, OrderSerializer, UserSerializer, UserProfileSerializer
 
 class ProductViewSet(viewsets.ModelViewSet):
@@ -547,3 +548,51 @@ class CashfreeWebhookView(APIView):
                 return Response({'status': 'ok', 'updated': True})
 
         return Response({'status': 'received'})
+
+
+class TrackVisitView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def get_client_ip(self, request):
+        x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
+        if x_forwarded_for:
+            ip = x_forwarded_for.split(',')[0].strip()
+        else:
+            ip = request.META.get('REMOTE_ADDR')
+        return (ip or '')[:100]
+
+    def post(self, request):
+        data = request.data if isinstance(request.data, dict) else {}
+        path = str(data.get('path', '/'))[:255]
+        referrer = str(data.get('referrer', ''))[:500]
+        ip = self.get_client_ip(request)
+        ua = str(request.META.get('HTTP_USER_AGENT', ''))[:500]
+
+        # Log individual visit record
+        try:
+            SiteVisit.objects.create(
+                ip_address=ip,
+                user_agent=ua,
+                path=path,
+                referrer=referrer
+            )
+        except Exception:
+            pass
+
+        # Atomically increment counter
+        counter, _ = SiteCounter.objects.get_or_create(key='total_visits')
+        SiteCounter.objects.filter(id=counter.id).update(value=F('value') + 1)
+        counter.refresh_from_db()
+
+        return Response({
+            'success': True,
+            'total_visits': counter.value
+        }, status=status.HTTP_200_OK)
+
+    def get(self, request):
+        counter, _ = SiteCounter.objects.get_or_create(key='total_visits')
+        return Response({
+            'total_visits': counter.value,
+            'recent_visits_count': SiteVisit.objects.count()
+        }, status=status.HTTP_200_OK)
+

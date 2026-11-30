@@ -25,6 +25,7 @@ const ADMIN_EMAILS = ['vrajjshah53@gmail.com', 'diyajaventures@gmail.com'];
 
 const AdminOrders = () => {
   const [orders, setOrders] = useState([]);
+  const [totalVisits, setTotalVisits] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -91,6 +92,17 @@ const AdminOrders = () => {
         }
         return paidFreshOrders;
       });
+
+      // Fetch site total visits counter
+      try {
+        const visitRes = await fetch(`${API_BASE_URL}/api/stats/visit/`);
+        if (visitRes.ok) {
+          const visitData = await visitRes.json();
+          setTotalVisits(visitData.total_visits || 0);
+        }
+      } catch (vErr) {
+        console.debug('Failed to fetch visit stats:', vErr);
+      }
 
       setLastSyncTime(new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
     } catch (err) {
@@ -738,6 +750,37 @@ const AdminOrders = () => {
           gap: '15px', 
           marginBottom: '25px' 
         }}>
+          {/* Card 0: Total Visits */}
+          <div style={{ 
+            background: '#FFFFFF', 
+            borderRadius: '16px', 
+            padding: '20px', 
+            border: '1.5px solid #80DEEA', 
+            boxShadow: '0 4px 15px rgba(0,0,0,0.03)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '15px'
+          }}>
+            <div style={{ 
+              width: '48px', 
+              height: '48px', 
+              borderRadius: '12px', 
+              background: '#E0F7FA', 
+              color: '#00838F', 
+              display: 'flex', 
+              alignItems: 'center', 
+              justifyContent: 'center' 
+            }}>
+              <Eye size={24} />
+            </div>
+            <div>
+              <p style={{ margin: 0, fontSize: '0.8rem', color: '#00838F', fontWeight: '700', letterSpacing: '0.5px' }}>TOTAL VISITS</p>
+              <h3 style={{ margin: '2px 0 0', fontSize: '1.6rem', color: '#006064', fontWeight: '800' }}>
+                {Number(totalVisits || 0).toLocaleString()}
+              </h3>
+            </div>
+          </div>
+
           {/* Card 1: Total Orders */}
           <div style={{ 
             background: '#FFFFFF', 
