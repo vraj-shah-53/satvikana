@@ -98,10 +98,31 @@ WSGI_APPLICATION = 'satvikana_backend.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
+import shutil
+
+def _get_sqlite_db_path():
+    repo_db = BASE_DIR / 'db.sqlite3'
+    # On production Linux servers (e.g. cPanel/LiteSpeed), store runtime SQLite
+    # outside the Git deploy directory so future code pushes do not overwrite live visits/orders.
+    if os.name != 'nt':
+        try:
+            persistent_dir = Path.home() / 'satvikana_data'
+            persistent_dir.mkdir(parents=True, exist_ok=True)
+            test_file = persistent_dir / '.write_test'
+            test_file.touch()
+            test_file.unlink()
+            persistent_db = persistent_dir / 'db.sqlite3'
+            if not persistent_db.exists() and repo_db.exists():
+                shutil.copy2(repo_db, persistent_db)
+            return persistent_db
+        except Exception:
+            pass
+    return repo_db
+
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': _get_sqlite_db_path(),
     }
 }
 

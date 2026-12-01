@@ -6,11 +6,21 @@ django.setup()
 
 from api.seed_data import run_seed
 from django.contrib.auth.models import User
-from api.models import UserProfile
+from api.models import UserProfile, Product, SiteCounter
 
-print("Seeding database products...")
-total = run_seed()
-print(f"Products populated successfully. Total products: {total}")
+if Product.objects.count() == 0:
+    print("Seeding database products...")
+    total = run_seed()
+    print(f"Products populated successfully. Total products: {total}")
+else:
+    print(f"Products already exist ({Product.objects.count()}). Skipping destructive re-seed.")
+
+# Ensure baseline visit counter is preserved across initial setup (23 pre-deploy + 2 post-deploy)
+counter, _ = SiteCounter.objects.get_or_create(key='total_visits')
+if counter.value < 25:
+    counter.value = 25
+    counter.save()
+    print(f"Restored SiteCounter baseline to {counter.value}.")
 
 print("Ensuring Satvikana owner accounts...")
 admins = [
