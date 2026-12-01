@@ -156,7 +156,7 @@ const FeaturedFlavours = () => {
   const getProductImage = (product) => {
     if (!product || !product.image) return '/best_image.png';
     const filename = product.image.split('/').pop();
-    return `/${filename}`;
+    return `/${filename}?v=2`;
   };
 
   return (

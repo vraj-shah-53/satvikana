@@ -250,7 +250,7 @@ const Cart = () => {
             {cart.map((item) => (
               <div key={item.id} className="cart-item-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px', background: 'var(--surface-color)', borderRadius: '15px', marginBottom: '15px', boxShadow: 'var(--shadow-custom)', border: '1px solid var(--border-color)' }}>
                 <div className="cart-item-left" style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
-                  <img src={item.image} alt={item.name} className="cart-item-img" style={{ width: '80px', height: '80px', objectFit: 'contain', borderRadius: '10px' }} />
+                  <img src={item.image ? `/${item.image.split('/').pop().split('?')[0]}?v=2` : '/best_image.png'} alt={item.name} className="cart-item-img" style={{ width: '80px', height: '80px', objectFit: 'contain', borderRadius: '10px' }} />
                   <div>
                     <h3 className="cart-item-title" style={{ fontSize: '1.1rem', color: 'var(--text-primary)', marginBottom: '5px' }}>{item.name}</h3>
                     <p className="cart-item-unit-price" style={{ color: 'var(--accent-color)', fontWeight: 'bold' }}>₹{parseFloat(item.price).toFixed(2)}</p>

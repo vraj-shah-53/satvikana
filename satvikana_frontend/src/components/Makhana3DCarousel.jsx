@@ -346,7 +346,7 @@ const Makhana3DCarousel = () => {
                 <img
                   src={
                     product.image
-                      ? `/${product.image.split('/').pop()}`
+                      ? `/${product.image.split('/').pop()}?v=2`
                       : "/best_image.png"
                   }
                   alt={cleanName}
