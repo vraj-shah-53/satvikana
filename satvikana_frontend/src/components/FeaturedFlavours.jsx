@@ -167,7 +167,7 @@ const FeaturedFlavours = () => {
           Featured <span>Flavours</span>
         </h2>
         <p className="featured-subtitle">
-          Hand-roasted to crunchy perfection with pure, natural ingredients and zero preservatives.
+          Hand-picked to crunchy perfection with pure, natural ingredients and zero preservatives.
         </p>
       </div>
 
@@ -204,7 +204,7 @@ const FeaturedFlavours = () => {
               {/* Product Image Link */}
               <Link to={`/product/${product.id}`} className="featured-img-link" title={`View ${def.title} details`}>
                 {discountPct > 0 && (
-                  <span className="discount-badge-mini">-{discountPct}%</span>
+                  <span className="discount-badge-mini">{discountPct}% off</span>
                 )}
                 <span className="weight-tag-mini">{def.weight}</span>
                 <img 

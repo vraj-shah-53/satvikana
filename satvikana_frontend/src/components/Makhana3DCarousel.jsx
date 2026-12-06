@@ -339,7 +339,7 @@ const Makhana3DCarousel = () => {
 
                 {/* Discount Tag */}
                 {discountPct > 0 && (
-                  <span className="discount-badge">-{discountPct}%</span>
+                  <span className="discount-badge">{discountPct}% off</span>
                 )}
 
                 {/* Product Image */}

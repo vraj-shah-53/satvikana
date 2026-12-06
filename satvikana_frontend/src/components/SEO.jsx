@@ -4,7 +4,7 @@ import { useLocation } from 'react-router-dom';
 const ROUTE_SEO = {
   '/': {
     title: 'Satvikana | Buy Premium Roasted Makhana Online in India - 100% Natural Healthy Snacks',
-    description: 'Shop 100% natural, crunchy hand-roasted Makhana (Fox Nuts / Phool Makhana) online from Satvikana. Available in Peri Peri, Cheesy Masti, Himalayan Pink Salt & Mint Masala. High protein, gluten-free, zero preservatives.',
+    description: 'Shop 100% natural, crunchy hand-picked Makhana (Fox Nuts / Phool Makhana) online from Satvikana. Available in Peri Peri, Cheesy Masti, Himalayan Pink Salt & Mint Masala. High protein, gluten-free, zero preservatives.',
     canonical: 'https://satvikana.com/'
   },
   '/products': {
@@ -14,7 +14,7 @@ const ROUTE_SEO = {
   },
   '/products/flavoured': {
     title: 'Flavoured Roasted Makhana Snacks | Peri Peri, Cheese, Mint & Salt | Satvikana',
-    description: 'Craving a crunchy, healthy snack? Discover Satvikana flavoured roasted fox nuts. Hand-roasted with natural spices, zero preservatives, and pure taste.',
+    description: 'Craving a crunchy, healthy snack? Discover Satvikana flavoured roasted fox nuts. Hand-picked & slow-roasted with natural spices, zero preservatives, and pure taste.',
     canonical: 'https://satvikana.com/products/flavoured'
   },
   '/products/raw': {

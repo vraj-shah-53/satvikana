@@ -130,7 +130,7 @@ const ProductInfo = () => {
             boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
           }}>
             <Sparkles size={16} color="#7B1FA2" />
-            <span style={{ fontSize: '0.85rem', fontWeight: '700', color: '#7B1FA2' }}>Hand Roasted</span>
+            <span style={{ fontSize: '0.85rem', fontWeight: '700', color: '#7B1FA2' }}>Hand-Picked Quality</span>
           </div>
         </div>
 
@@ -376,7 +376,7 @@ const ProductInfo = () => {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px dashed #E0DCD4', paddingBottom: '10px', flexWrap: 'wrap', gap: '6px' }}>
               <span style={{ fontWeight: '700', color: '#7A8277' }}>Product Name</span>
-              <strong style={{ color: '#1E4620' }}>Satvikana 100% Hand-Roasted Premium Makhana</strong>
+              <strong style={{ color: '#1E4620' }}>Satvikana 100% Hand-Picked Premium Makhana</strong>
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px dashed #E0DCD4', paddingBottom: '10px', flexWrap: 'wrap', gap: '6px' }}>

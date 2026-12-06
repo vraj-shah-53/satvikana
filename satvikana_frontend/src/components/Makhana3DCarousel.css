@@ -134,6 +134,7 @@
   box-shadow: 0 4px 10px rgba(239, 68, 68, 0.3);
   z-index: 5;
   letter-spacing: 0.5px;
+  white-space: nowrap;
 }
 
 .carousel-card-info {
