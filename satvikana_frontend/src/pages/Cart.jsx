@@ -63,7 +63,7 @@ const Cart = () => {
 
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Payment verification failed.');
+        throw new Error(data.error || data.detail || 'Payment verification failed.');
       }
 
       setConfirmedOrder(data.order);
@@ -124,21 +124,34 @@ const Cart = () => {
         headers['Authorization'] = `Token ${token}`;
       }
 
-      const res = await fetch(`${API_BASE_URL}/api/payment/create-order/`, {
+      const requestBody = JSON.stringify({
+        items: cartItemsPayload,
+        name: orderDetails.name,
+        address: orderDetails.address,
+        contact: orderDetails.contact,
+        instructions: orderDetails.instructions
+      });
+
+      let res = await fetch(`${API_BASE_URL}/api/payment/create-order/`, {
         method: 'POST',
         headers,
-        body: JSON.stringify({
-          items: cartItemsPayload,
-          name: orderDetails.name,
-          address: orderDetails.address,
-          contact: orderDetails.contact,
-          instructions: orderDetails.instructions
-        })
+        body: requestBody
       });
+
+      // If cached login token expired/rotated, retry seamlessly as Guest
+      if (res.status === 401 && token) {
+        localStorage.removeItem('satvikana_token');
+        localStorage.removeItem('satvikana_user');
+        res = await fetch(`${API_BASE_URL}/api/payment/create-order/`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: requestBody
+        });
+      }
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Failed to initiate payment with Cashfree.');
+        throw new Error(data.error || data.detail || 'Failed to initiate payment with Cashfree.');
       }
 
       const { payment_session_id, order_id } = data;
@@ -201,19 +214,31 @@ const Cart = () => {
         headers['Authorization'] = `Token ${token}`;
       }
 
-      const res = await fetch(`${API_BASE_URL}/api/payment/verify/`, {
+      const verifyBody = JSON.stringify({
+        order_id: cfOrderId,
+        shipping: orderDetails,
+        items: cartItemsPayload
+      });
+
+      let res = await fetch(`${API_BASE_URL}/api/payment/verify/`, {
         method: 'POST',
         headers,
-        body: JSON.stringify({
-          order_id: cfOrderId,
-          shipping: orderDetails,
-          items: cartItemsPayload
-        })
+        body: verifyBody
       });
+
+      if (res.status === 401 && token) {
+        localStorage.removeItem('satvikana_token');
+        localStorage.removeItem('satvikana_user');
+        res = await fetch(`${API_BASE_URL}/api/payment/verify/`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: verifyBody
+        });
+      }
 
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Unable to confirm payment status.');
+        throw new Error(data.error || data.detail || 'Unable to confirm payment status.');
       }
 
       setConfirmedOrder(data.order);

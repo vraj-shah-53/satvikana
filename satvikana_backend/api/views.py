@@ -1,6 +1,17 @@
 from rest_framework import viewsets, generics, permissions, status
+from rest_framework.authentication import TokenAuthentication
+from rest_framework.exceptions import AuthenticationFailed
 from rest_framework.response import Response
 from rest_framework.views import APIView
+
+
+class OptionalTokenAuthentication(TokenAuthentication):
+    """Authenticate valid token if present; fall back gracefully to guest on stale tokens."""
+    def authenticate(self, request):
+        try:
+            return super().authenticate(request)
+        except AuthenticationFailed:
+            return None
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
 from django.db.models import F
@@ -282,6 +293,7 @@ def _cf_call(method, endpoint, payload=None):
 
 
 class CashfreeCreateOrderView(APIView):
+    authentication_classes = [OptionalTokenAuthentication]
     permission_classes = [permissions.AllowAny]
 
     def post(self, request):
@@ -418,6 +430,7 @@ class CashfreeCreateOrderView(APIView):
 
 
 class CashfreeVerifyPaymentView(APIView):
+    authentication_classes = [OptionalTokenAuthentication]
     permission_classes = [permissions.AllowAny]
 
     def post(self, request):
@@ -592,6 +605,7 @@ class CashfreeSyncOrderStatusView(APIView):
 
 
 class CashfreeWebhookView(APIView):
+    authentication_classes = []
     permission_classes = [permissions.AllowAny]
 
     def post(self, request):
@@ -620,6 +634,7 @@ class CashfreeWebhookView(APIView):
 
 
 class TrackVisitView(APIView):
+    authentication_classes = []
     permission_classes = [permissions.AllowAny]
 
     def get_client_ip(self, request):
