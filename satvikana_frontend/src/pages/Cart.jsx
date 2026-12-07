@@ -230,7 +230,7 @@ const Cart = () => {
   };
 
   return (
-    <div className="cart-page page-container" style={{ minHeight: '80vh', padding: '40px 20px', maxWidth: '1200px', margin: '0 auto' }}>
+    <div className="cart-page page-container">
       <h1 className="page-title" style={{ textAlign: 'center', marginBottom: '30px', color: 'var(--primary-color)' }}>
         Your Shopping Cart
       </h1>
@@ -243,59 +243,71 @@ const Cart = () => {
           </a>
         </div>
       ) : (
-        <div className={`cart-layout ${isCheckoutMode ? 'checkout-active' : ''}`} style={{ display: 'grid', gridTemplateColumns: isCheckoutMode ? '1fr 1fr' : '1fr', gap: '40px' }}>
+        <div className={`cart-layout ${isCheckoutMode ? 'checkout-active' : ''}`}>
           
           {/* Left Column: Cart Items */}
           <div className="cart-left-col">
-            <h2 style={{ fontSize: '1.4rem', marginBottom: '20px', color: 'var(--text-primary)', borderBottom: '2px solid var(--border-color)', paddingBottom: '10px' }}>
+            <h2 className="cart-section-heading">
               Items in Cart ({cart.reduce((t, i) => t + i.quantity, 0)})
             </h2>
 
-            {cart.map((item) => (
-              <div key={item.id} className="cart-item-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px', background: 'var(--surface-color)', borderRadius: '15px', marginBottom: '15px', boxShadow: 'var(--shadow-custom)', border: '1px solid var(--border-color)' }}>
-                <div className="cart-item-left" style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
-                  <img src={item.image ? `/${item.image.split('/').pop().split('?')[0]}?v=2` : '/best_image.png'} alt={item.name} className="cart-item-img" style={{ width: '80px', height: '80px', objectFit: 'contain', borderRadius: '10px' }} />
-                  <div>
-                    <h3 className="cart-item-title" style={{ fontSize: '1.1rem', color: 'var(--text-primary)', marginBottom: '5px' }}>{item.name}</h3>
-                    <p className="cart-item-unit-price" style={{ color: 'var(--accent-color)', fontWeight: 'bold' }}>₹{parseFloat(item.price).toFixed(2)}</p>
-                    
-                    {!isCheckoutMode ? (
-                      <div className="qty-control" style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '10px' }}>
-                        <button 
-                          onClick={() => updateCartQuantity(item.id, item.quantity - 1)}
-                          className="qty-btn"
-                        >
-                          -
-                        </button>
-                        <span className="qty-val">
-                          {item.quantity}
-                        </span>
-                        <button 
-                          onClick={() => updateCartQuantity(item.id, item.quantity + 1)}
-                          className="qty-btn"
-                        >
-                          +
-                        </button>
-                      </div>
-                    ) : (
-                      <p className="qty-display" style={{ marginTop: '5px', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>Qty: <strong>{item.quantity}</strong></p>
+            {cart.map((item) => {
+              const displayTitle = (item.name || '').split('|')[0].trim();
+              const imgSrc = item.image ? `/${item.image.split('/').pop().split('?')[0]}?v=2` : '/best_image.png';
+              return (
+                <div key={item.id} className="cart-item-row">
+                  <div className="cart-item-left">
+                    <div className="cart-item-img-box">
+                      <img src={imgSrc} alt={displayTitle} className="cart-item-img" />
+                    </div>
+                    <div className="cart-item-details">
+                      <h3 className="cart-item-title">{displayTitle}</h3>
+                      <p className="cart-item-unit-price">₹{parseFloat(item.price).toFixed(2)}</p>
+                      
+                      {!isCheckoutMode ? (
+                        <div className="qty-control">
+                          <button 
+                            type="button"
+                            onClick={() => updateCartQuantity(item.id, item.quantity - 1)}
+                            className="qty-btn"
+                            aria-label="Decrease quantity"
+                          >
+                            -
+                          </button>
+                          <span className="qty-val">
+                            {item.quantity}
+                          </span>
+                          <button 
+                            type="button"
+                            onClick={() => updateCartQuantity(item.id, item.quantity + 1)}
+                            className="qty-btn"
+                            aria-label="Increase quantity"
+                          >
+                            +
+                          </button>
+                        </div>
+                      ) : (
+                        <p className="qty-display">Qty: <strong>{item.quantity}</strong></p>
+                      )}
+                    </div>
+                  </div>
+                  <div className="cart-item-right">
+                    <p className="cart-item-price">₹{(parseFloat(item.price) * item.quantity).toFixed(2)}</p>
+                    {!isCheckoutMode && (
+                      <button type="button" onClick={() => removeFromCart(item.id)} className="cart-remove-link">
+                        Remove
+                      </button>
                     )}
                   </div>
                 </div>
-                <div className="cart-item-right" style={{ textAlign: 'right' }}>
-                  <p className="cart-item-price" style={{ fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>₹{(item.price * item.quantity).toFixed(2)}</p>
-                  {!isCheckoutMode && (
-                    <button onClick={() => removeFromCart(item.id)} className="cart-remove-btn" style={{ background: 'none', border: 'none', color: '#e53935', cursor: 'pointer', marginTop: '10px', fontSize: '0.9rem' }}>Remove</button>
-                  )}
-                </div>
-              </div>
-            ))}
+              );
+            })}
             
             {/* Total Block when NOT in checkout */}
             {!isCheckoutMode && (
-              <div style={{ marginTop: '30px', textAlign: 'right', padding: '30px', background: 'var(--surface-color)', borderRadius: '15px', boxShadow: 'var(--shadow-custom)', border: '1px solid var(--border-color)' }}>
-                <h3 style={{ fontSize: '1.5rem', color: 'var(--text-primary)' }}>Total: <span style={{ color: 'var(--accent-color)' }}>₹{totalPrice.toFixed(2)}</span></h3>
-                <button className="shop-btn" style={{ marginTop: '20px', padding: '15px 40px', fontSize: '1.2rem', width: '100%' }} onClick={handleDisplayCheckoutForm}>
+              <div className="cart-summary-card">
+                <h3 className="cart-summary-total">Total: <span>₹{totalPrice.toFixed(2)}</span></h3>
+                <button className="shop-btn" style={{ marginTop: '20px', padding: '15px 30px', fontSize: '1.1rem', width: '100%' }} onClick={handleDisplayCheckoutForm}>
                   PROCEED TO CHECKOUT
                 </button>
                 <p style={{ marginTop: '12px', fontSize: '0.85rem', color: '#2E7D32', textAlign: 'center', fontWeight: '600' }}>
@@ -307,26 +319,26 @@ const Cart = () => {
 
           {/* Right Column: Checkout Form (Instant Guest Checkout) */}
           {isCheckoutMode && (
-            <div className="cart-right-col" style={{ background: 'var(--surface-color)', padding: '35px', borderRadius: '20px', boxShadow: 'var(--shadow-custom)', border: '2px solid var(--border-color)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid var(--border-color)', paddingBottom: '12px', marginBottom: '15px' }}>
-                <div>
-                  <h2 style={{ margin: 0, color: 'var(--primary-color)', fontSize: '1.5rem' }}>Checkout <span className="amp">&</span> Delivery</h2>
-                  <span style={{ fontSize: '0.8rem', color: '#2E7D32', fontWeight: '700' }}>
+            <div className="cart-right-col cart-checkout-card">
+              <div className="cart-checkout-header">
+                <div style={{ minWidth: 0 }}>
+                  <h2 className="cart-checkout-title">Checkout <span className="amp">&</span> Delivery</h2>
+                  <span style={{ fontSize: '0.8rem', color: '#2E7D32', fontWeight: '700', display: 'inline-block' }}>
                     ● Quick Guest Checkout (Direct Order)
                   </span>
                 </div>
                 <button 
                   type="button" 
                   onClick={() => setIsCheckoutMode(false)}
-                  style={{ background: 'none', border: 'none', color: '#888', cursor: 'pointer', fontSize: '0.9rem', textDecoration: 'underline' }}
+                  className="cart-edit-btn"
                 >
                   Edit Cart
                 </button>
               </div>
 
-              <div style={{ background: '#FAF7F2', padding: '14px 20px', borderRadius: '12px', border: '1px solid #EAE3D6', marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: '0.95rem', color: 'var(--text-secondary)' }}>Total Payable Amount:</span>
-                <strong style={{ fontSize: '1.45rem', color: 'var(--accent-color)' }}>₹{totalPrice.toFixed(2)}</strong>
+              <div className="cart-payable-box">
+                <span className="cart-payable-label">Total Payable Amount:</span>
+                <strong className="cart-payable-amount">₹{totalPrice.toFixed(2)}</strong>
               </div>
               
               <form onSubmit={handleInitiateCashfreePayment} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
@@ -397,7 +409,7 @@ const Cart = () => {
                   padding: '16px',
                   marginTop: '6px'
                 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
                     <span style={{ fontWeight: '700', color: '#065F46', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.92rem' }}>
                       <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#10B981', display: 'inline-block' }}></span>
                       Cashfree Official Gateway
@@ -425,9 +437,11 @@ const Cart = () => {
                   style={{ 
                     marginTop: '15px', 
                     width: '100%', 
-                    padding: '16px', 
-                    fontSize: '1.1rem', 
+                    padding: '15px 18px', 
+                    fontSize: '1.05rem', 
                     fontWeight: '700', 
+                    lineHeight: 1.35,
+                    whiteSpace: 'normal',
                     backgroundColor: isPaying ? '#888' : '#1E88E5', 
                     boxShadow: '0 5px 15px rgba(30, 136, 229, 0.3)',
                     cursor: isPaying ? 'not-allowed' : 'pointer'
