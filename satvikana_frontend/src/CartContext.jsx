@@ -1,4 +1,5 @@
 import React, { createContext, useState, useEffect } from 'react';
+import { syncProducts } from './productHelper';
 
 export const CartContext = createContext();
 
@@ -13,6 +14,33 @@ export const CartProvider = ({ children }) => {
   useEffect(() => {
     localStorage.setItem('satvikana_cart', JSON.stringify(cart));
   }, [cart]);
+
+  // Reconcile any cached/stale cart product IDs against live database products
+  useEffect(() => {
+    syncProducts((liveProducts) => {
+      if (!Array.isArray(liveProducts) || liveProducts.length === 0) return;
+      setCart((prevCart) => {
+        if (!prevCart || prevCart.length === 0) return prevCart;
+        let changed = false;
+        const reconciled = prevCart.map((item) => {
+          if (liveProducts.some((p) => String(p.id) === String(item.id))) {
+            return item;
+          }
+          const shortName = (item.name || '').split('|')[0].trim().toLowerCase();
+          const imgName = (item.image || '').split('/').pop().split('?')[0].toLowerCase();
+          const match =
+            liveProducts.find((p) => shortName && p.name.split('|')[0].trim().toLowerCase() === shortName) ||
+            liveProducts.find((p) => imgName && p.image && p.image.split('/').pop().toLowerCase() === imgName);
+          if (match) {
+            changed = true;
+            return { ...match, quantity: item.quantity };
+          }
+          return item;
+        });
+        return changed ? reconciled : prevCart;
+      });
+    });
+  }, []);
 
   const addToCart = (product) => {
     setCart(prevCart => {

@@ -90,9 +90,8 @@ class OrderViewSet(viewsets.ModelViewSet):
         )
         
         for item in items:
-            try:
-                product = Product.objects.get(id=item['product_id'])
-            except Product.DoesNotExist:
+            product = resolve_cart_product(item)
+            if not product:
                 # Delete the partially created order to avoid orphan records
                 order.delete()
                 return Response(
@@ -194,6 +193,70 @@ import urllib.request
 import urllib.error
 from django.conf import settings
 
+LEGACY_PRODUCT_NAME_PREFIXES = {
+    141: 'Chaat Masala 70g',
+    142: 'Cheesy Masti 70g',
+    143: 'Cream N Onion 70g',
+    144: 'Himalyan Salt 70g',
+    145: 'Mint Masala 70g',
+    146: 'Pepper Punch 70g',
+    147: 'Peri Peri Roasted Makhana 70g',
+    148: 'Tangy Tomato 70g',
+    149: 'Raw Makhana 200g',
+    152: 'Satvikana Roasted Makhana Combo (Chaat Masala & Himalayan Salt)',
+    153: 'Satvikana Roasted Makhana Combo (Cream & Onion & Himalayan Salt)',
+    154: 'Satvikana Roasted Makhana Combo (Himalayan Salt & Cheesy Masti)',
+    155: 'Satvikana Roasted Makhana Combo (Himalayan Salt & Mint Masala)',
+    156: 'Satvikana Roasted Makhana Combo (Pepper Punch & Himalayan Salt)',
+    157: 'Satvikana Roasted Makhana Combo (Peri Peri & Himalayan Salt)',
+    158: 'Satvikana Roasted Makhana Combo (Peri Peri & Mint Masala)',
+}
+
+
+def resolve_cart_product(item):
+    """Resolve a cart item to a live DB Product by ID, name, image, or legacy fallback ID."""
+    raw_id = item.get('product_id') or item.get('id')
+    if raw_id is not None:
+        try:
+            pid = int(raw_id)
+            prod = Product.objects.filter(id=pid).first()
+            if prod:
+                return prod
+            legacy_prefix = LEGACY_PRODUCT_NAME_PREFIXES.get(pid)
+            if legacy_prefix:
+                prod = Product.objects.filter(name__istartswith=legacy_prefix).first()
+                if prod:
+                    return prod
+        except (TypeError, ValueError):
+            pass
+
+    raw_name = (item.get('name') or '').strip()
+    if raw_name:
+        prod = Product.objects.filter(name__iexact=raw_name).first()
+        if prod:
+            return prod
+        short_name = raw_name.split('|')[0].strip()
+        if short_name:
+            prod = Product.objects.filter(name__istartswith=short_name).first()
+            if prod:
+                return prod
+            # Handle minor spelling differences like "Cream & Onion" vs "Cream N Onion"
+            if 'cream' in short_name.lower() and 'onion' in short_name.lower():
+                prod = Product.objects.filter(name__icontains='Cream', category='flavoured').first()
+                if prod:
+                    return prod
+
+    raw_image = (item.get('image') or '').strip()
+    if raw_image:
+        img_name = raw_image.split('/')[-1].split('?')[0].strip()
+        if img_name:
+            prod = Product.objects.filter(image__iendswith=img_name).first()
+            if prod:
+                return prod
+
+    return None
+
+
 def _cf_call(method, endpoint, payload=None):
     url = f"{settings.CASHFREE_BASE_URL}{endpoint}"
     headers = {
@@ -239,9 +302,14 @@ class CashfreeCreateOrderView(APIView):
         total_price = 0
         verified_items = []
         for item in items:
+            prod = resolve_cart_product(item)
+            if not prod:
+                item_label = (item.get('name') or '').split('|')[0].strip() or f"ID {item.get('product_id', 'Unknown')}"
+                return Response({'error': f"Product '{item_label}' is unavailable. Please clear your cart and add it again."}, status=status.HTTP_400_BAD_REQUEST)
             try:
-                prod = Product.objects.get(id=item.get('product_id'))
                 qty = int(item.get('quantity', 1))
+                if qty <= 0:
+                    raise ValueError("Invalid quantity")
                 price = float(prod.price)
                 total_price += price * qty
                 verified_items.append({
@@ -250,8 +318,8 @@ class CashfreeCreateOrderView(APIView):
                     'quantity': qty,
                     'price': price
                 })
-            except (Product.DoesNotExist, KeyError, ValueError):
-                return Response({'error': f"Product '{item.get('name', 'Unknown')}' is unavailable."}, status=status.HTTP_400_BAD_REQUEST)
+            except (KeyError, TypeError, ValueError):
+                return Response({'error': f"Invalid quantity for '{prod.name.split('|')[0].strip()}'."}, status=status.HTTP_400_BAD_REQUEST)
 
         if total_price <= 0:
             return Response({'error': 'Invalid order amount.'}, status=status.HTTP_400_BAD_REQUEST)
@@ -440,13 +508,14 @@ class CashfreeVerifyPaymentView(APIView):
                 # Add items
                 for item in items:
                     try:
-                        product = Product.objects.get(id=item.get('product_id'))
-                        OrderItem.objects.create(
-                            order=order,
-                            product=product,
-                            quantity=item.get('quantity', 1),
-                            price=item.get('price', product.price)
-                        )
+                        product = resolve_cart_product(item)
+                        if product:
+                            OrderItem.objects.create(
+                                order=order,
+                                product=product,
+                                quantity=item.get('quantity', 1),
+                                price=item.get('price', product.price)
+                            )
                     except Exception as item_err:
                         print('Error adding item to order:', item_err)
 

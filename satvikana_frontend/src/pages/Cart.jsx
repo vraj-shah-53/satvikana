@@ -110,6 +110,8 @@ const Cart = () => {
       // Save pending shipping details in case of bank redirect
       const cartItemsPayload = cart.map(item => ({
         product_id: item.id,
+        name: item.name,
+        image: item.image,
         quantity: item.quantity,
         price: item.price
       }));
@@ -188,6 +190,8 @@ const Cart = () => {
     try {
       const cartItemsPayload = cart.map(item => ({
         product_id: item.id,
+        name: item.name,
+        image: item.image,
         quantity: item.quantity,
         price: item.price
       }));
